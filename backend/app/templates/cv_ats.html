@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ doc_title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.42;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      margin: 0 0 3px 0;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .headline {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #334155;
+      margin: 0 0 5px 0;
+    }
+    .contact-line {
+      font-size: 8.8pt;
+      color: #475569;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #0f172a;
+    }
+    h2 {
+      font-size: 10.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #0f172a;
+      margin: 12px 0 6px 0;
+      padding-bottom: 2px;
+      border-bottom: 0.75px solid #cbd5e1;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      margin: 8px 0 2px 0;
+      color: #0f172a;
+      page-break-after: avoid;
+    }
+    .entry {
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .entry-title {
+      font-weight: 700;
+      font-size: 10pt;
+      color: #0f172a;
+    }
+    .entry-meta {
+      font-size: 8.8pt;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .entry-sub {
+      font-size: 9pt;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+    p {
+      margin: 0 0 5px 0;
+    }
+    ul {
+      margin: 3px 0 6px 0;
+      padding-left: 16px;
+    }
+    li {
+      margin-bottom: 2.5px;
+    }
+    .skills-text {
+      margin: 2px 0 6px 0;
+    }
+    .markdown-body h1 {
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+{% if structured %}
+  {% set contact = structured.get("contact") or {} %}
+  <h1>{{ contact.get("full_name") or contact.get("name") or "Candidate CV" }}</h1>
+  {% if contact.get("headline") or contact.get("title") %}
+    <div class="headline">{{ contact.get("headline") or contact.get("title") }}</div>
+  {% endif %}
+  {% set contact_parts = [] %}
+  {% for key in ["location", "email", "phone", "telegram", "linkedin", "github", "website"] %}
+    {% if contact.get(key) %}
+      {% set _ = contact_parts.append(contact.get(key)) %}
+    {% endif %}
+  {% endfor %}
+  {% if contact_parts %}
+    <div class="contact-line">{{ contact_parts | join(" • ") }}</div>
+  {% endif %}
+
+  {% if structured.get("summary") %}
+    <h2>Summary</h2>
+    <p>{{ structured.get("summary") }}</p>
+  {% endif %}
+
+  {% if structured.get("skills") %}
+    <h2>Skills</h2>
+    {% set has_groups = structured.get("skills")[0] is mapping %}
+    {% if has_groups %}
+      <ul>
+      {% for group in structured.get("skills") %}
+        <li>
+          {% if group.get("category") or group.get("group") %}
+            <strong>{{ group.get("category") or group.get("group") }}:</strong>
+            {{ (group.get("items") or group.get("skills") or []) | join(", ") }}
+          {% else %}
+            {{ group.get("name") }}
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="skills-text">{{ structured.get("skills") | join(", ") }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if structured.get("experience") %}
+    <h2>Experience</h2>
+    {% for exp in structured.get("experience") %}
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-title">
+            {{ exp.get("role") or exp.get("title") }}{% if exp.get("company") %} — {{ exp.get("company") }}{% endif %}
+          </span>
+          <span class="entry-meta">
+            {% if exp.get("start_date") or exp.get("start") %}
+              {{ exp.get("start_date") or exp.get("start") }} – {{ exp.get("end_date") or exp.get("end") or "Present" }}
+            {% endif %}
+          </span>
+        </div>
+        {% if exp.get("location") %}
+          <div class="entry-sub">{{ exp.get("location") }}</div>
+        {% endif %}
+        {% if exp.get("summary") %}
+          <p>{{ exp.get("summary") }}</p>
+        {% endif %}
+        {% set bullets = exp.get("highlights") or exp.get("bullets") or [] %}
+        {% if bullets %}
+          <ul>
+          {% for b in bullets %}
+            <li>{{ b }}</li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if structured.get("projects") %}
+    <h2>Projects</h2>
+    {% for proj in structured.get("projects") %}
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-title">{{ proj.get("name") }}</span>
+          {% if proj.get("tech") or proj.get("technologies") %}
+            <span class="entry-meta">{{ (proj.get("tech") or proj.get("technologies")) | join(", ") }}</span>
+          {% endif %}
+        </div>
+        {% if proj.get("description") %}
+          <p>{{ proj.get("description") }}</p>
+        {% endif %}
+        {% if proj.get("highlights") %}
+          <ul>
+          {% for b in proj.get("highlights") %}
+            <li>{{ b }}</li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if structured.get("education") %}
+    <h2>Education</h2>
+    {% for edu in structured.get("education") %}
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-title">
+            {{ edu.get("institution") or edu.get("school") }}
+          </span>
+          <span class="entry-meta">
+            {% set sy = edu.get("start_year") or edu.get("start_date") %}
+            {% set ey = edu.get("end_year") or edu.get("end_date") %}
+            {% if sy and ey %}{{ sy }} – {{ ey }}{% elif ey %}{{ ey }}{% elif sy %}{{ sy }}{% endif %}
+          </span>
+        </div>
+        <div class="entry-sub">
+          {{ edu.get("degree") }}{% if edu.get("field") %}, {{ edu.get("field") }}{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if structured.get("certifications") %}
+    <h2>Certifications</h2>
+    <ul>
+    {% for cert in structured.get("certifications") %}
+      {% if cert is mapping %}
+        <li>
+          <strong>{{ cert.get("name") }}</strong>
+          {% if cert.get("issuer") %} — {{ cert.get("issuer") }}{% endif %}
+          {% if cert.get("year") or cert.get("date") %} ({{ cert.get("year") or cert.get("date") }}){% endif %}
+        </li>
+      {% else %}
+        <li>{{ cert }}</li>
+      {% endif %}
+    {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if structured.get("languages") %}
+    <h2>Languages</h2>
+    <p>
+    {% for lang in structured.get("languages") %}
+      {% if lang is mapping %}
+        {{ lang.get("name") or lang.get("language") }}{% if lang.get("level") or lang.get("proficiency") %} ({{ lang.get("level") or lang.get("proficiency") }}){% endif %}{% if not loop.last %}, {% endif %}
+      {% else %}
+        {{ lang }}{% if not loop.last %}, {% endif %}
+      {% endif %}
+    {% endfor %}
+    </p>
+  {% endif %}
+{% else %}
+  <div class="markdown-body">
+    {{ rendered_markdown_html | safe }}
+  </div>
+{% endif %}
+</body>
+</html>

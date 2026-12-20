@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JobVault Clipper</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>JobVault Clipper</h1>
+    </div>
+    <span id="sourceBadge" class="badge">manual</span>
+  </header>
+
+  <main class="content">
+    <div id="statusBox" class="status hidden"></div>
+
+    <form id="clipForm">
+      <div class="field">
+        <label for="title">Job Title *</label>
+        <input id="title" name="title" type="text" required placeholder="Senior Python Engineer" />
+      </div>
+
+      <div class="field">
+        <label for="company">Company *</label>
+        <input id="company" name="company" type="text" required placeholder="Company name" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="location">Location</label>
+          <input id="location" name="location" type="text" placeholder="Remote / Almaty" />
+        </div>
+        <div class="field">
+          <label for="work_format">Work Format</label>
+          <select id="work_format" name="work_format">
+            <option value="">Unspecified</option>
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">On-site</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <label for="salary_min">Salary Min</label>
+          <input id="salary_min" name="salary_min" type="number" min="0" placeholder="4000" />
+        </div>
+        <div class="field">
+          <label for="salary_max">Salary Max</label>
+          <input id="salary_max" name="salary_max" type="number" min="0" placeholder="6500" />
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <input id="currency" name="currency" type="text" maxlength="10" placeholder="USD" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="url">Posting URL</label>
+        <input id="url" name="url" type="url" />
+      </div>
+
+      <div class="field">
+        <label for="raw_description">Job Description</label>
+        <textarea id="raw_description" name="raw_description" rows="6"></textarea>
+      </div>
+
+      <details class="settings">
+        <summary>JobVault Endpoints</summary>
+        <div class="field">
+          <label for="apiUrl">API Base URL</label>
+          <input id="apiUrl" type="url" value="http://localhost:8000" />
+        </div>
+        <div class="field">
+          <label for="webUrl">Web UI Base URL</label>
+          <input id="webUrl" type="url" value="http://localhost:3000" />
+        </div>
+      </details>
+
+      <button id="submitBtn" type="submit" class="btn-primary">Clip to JobVault</button>
+    </form>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
